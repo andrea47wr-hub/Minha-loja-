@@ -604,12 +604,20 @@ if('serviceWorker' in navigator && location.protocol!=='file:')window.addEventLi
 const NAMEKEY='minhaLojaLocal_name',GREETKEY='minhaLojaLocal_greet';
 const userName=()=>{try{const v=localStorage.getItem(NAMEKEY);return v===null?'Andréa':v}catch(e){return 'Andréa'}};
 const greetOn=()=>{try{return localStorage.getItem(GREETKEY)!=='off'}catch(e){return true}};
-function greetText(){const n=userName().trim();return 'Oi'+(n?', '+n:'')+'! Vamos trabalhar!'}
+const PHRASEKEY='minhaLojaLocal_greetText',STYLEKEY='minhaLojaLocal_voiceStyle',VNAMEKEY='minhaLojaLocal_voiceName',PITCHKEY='minhaLojaLocal_pitch',RATEKEY='minhaLojaLocal_rate';
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const DEF_PHRASE='Oi, {nome}! Vamos trabalhar!';
+function greetText(){const n=userName().trim(),f=(lsGet(PHRASEKEY,'')||'').trim()||DEF_PHRASE;let t=f.replace(/\{\s*nome\s*\}/gi,n);if(!n)t=t.replace(/,\s*([!?.])/g,'$1').replace(/\s{2,}/g,' ');return t.trim()}
+const STYLES={fem:{pitch:1.1,rate:1},masc:{pitch:.55,rate:.85}};
+function voiceParams(){const st=lsGet(STYLEKEY,'fem');if(st==='custom')return{st,pitch:+lsGet(PITCHKEY,'1')||1,rate:+lsGet(RATEKEY,'1')||1};return{st,...(STYLES[st]||STYLES.fem)}}
+const MALE_RE=/male(?!.*female)|mascul|homem|\bptd\b|-ptd|daniel|ricardo|ant[oô]nio|felipe|fabio|f[áa]bio|thiago|bruno|paulo|jo[aã]o/i;
 function setHello(){const n=userName().trim();TITLES.inicio=['Oi'+(n?', '+n:'')+'! 👋','Vamos trabalhar? 💜'];if(page==='inicio'){$('#pageTitle').textContent=TITLES.inicio[0];$('#pageSub').textContent=TITLES.inicio[1]}}
 const HAS_TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 function ptVoices(){return HAS_TTS?speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)):[]}
-function ptVoice(){const vs=ptVoices(),br=vs.filter(v=>/pt[-_]BR/i.test(v.lang));return br.find(v=>v.localService)||br[0]||vs.find(v=>v.localService)||vs[0]||null}
-function speak(t,cb){if(!HAS_TTS){cb&&cb('sem-voz');return null}try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.resume();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';const v=ptVoice();if(v){try{u.voice=v;u.lang=v.lang}catch(e){}}u.rate=1;u.pitch=1.1;u.volume=1;
+function ptVoice(){const vs=ptVoices(),want=lsGet(VNAMEKEY,'');if(want){const w=vs.find(v=>v.name===want);if(w)return w}const br=vs.filter(v=>/pt[-_]BR/i.test(v.lang));
+if(voiceParams().st==='masc'){const m=br.find(v=>MALE_RE.test(v.name))||vs.find(v=>MALE_RE.test(v.name));if(m)return m}
+return br.find(v=>v.localService&&!MALE_RE.test(v.name))||br.find(v=>!MALE_RE.test(v.name))||br[0]||vs.find(v=>v.localService)||vs[0]||null}
+function speak(t,cb){if(!HAS_TTS){cb&&cb('sem-voz');return null}try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.resume();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';const v=ptVoice();if(v){try{u.voice=v;u.lang=v.lang}catch(e){}}const vp=voiceParams();u.rate=vp.rate;u.pitch=vp.pitch;u.volume=1;
 let st=false;u.onstart=()=>{st=true;cb&&cb('ok')};u.onerror=e=>{if(!st)cb&&cb(e.error||'erro')};setTimeout(()=>{if(!st)cb&&cb('nao-comecou')},2500);speechSynthesis.speak(u);return u}catch(e){cb&&cb('erro');return null}}
 function whenVoices(fn){if(!HAS_TTS)return fn();if(speechSynthesis.getVoices().length)return fn();let ok=false;const go=()=>{if(!ok){ok=true;fn()}};try{speechSynthesis.addEventListener('voiceschanged',go,{once:true})}catch(e){}setTimeout(go,1200)}
 let greeted=false;
@@ -619,7 +627,15 @@ const cleanup=()=>{['click','touchend','keydown'].forEach(ev=>document.removeEve
 ['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,onTap,true));
 whenVoices(()=>speak(greetText(),r=>{if(r==='ok'){greeted=true;cleanup()}}))}
 function voiceInfo(){const el=$('#greetInfo');if(!el)return;if(!HAS_TTS){el.innerHTML='⚠️ Este navegador não tem a função de voz. Abra o app pelo <b>Chrome</b>.';return}
-whenVoices(()=>{const v=ptVoice(),n=ptVoices().length,all=speechSynthesis.getVoices().length;el.innerHTML=v?'✅ Voz em português encontrada: <b>'+escapeHtml(v.name)+'</b>'+(n>1?' (+'+(n-1)+')':''):(all?'⚠️ O celular tem voz, mas não em português. ':'⚠️ Nenhuma voz instalada no celular. ')+'Instale ou atualize na Play Store o app <b>“Serviços de fala do Google”</b> (Speech Services by Google) e, nas configurações dele, baixe a voz <b>Português (Brasil)</b>. Depois feche e abra o app.'})}
+whenVoices(()=>{fillVoiceList();const v=ptVoice(),n=ptVoices().length,all=speechSynthesis.getVoices().length,masc=voiceParams().st==='masc'&&!ptVoices().some(x=>MALE_RE.test(x.name));el.innerHTML=v?'✅ Voz em uso: <b>'+escapeHtml(v.name)+'</b>'+(n>1?' • '+n+' vozes em português no celular':'')+(masc?'<br>ℹ️ Não achei uma voz masculina instalada, então o app deixa a voz <b>mais grave e lenta</b>. Para uma voz masculina de verdade: Configurações do celular → <b>Converter texto em voz</b> → engrenagem ⚙️ do mecanismo → <b>Instalar dados de voz</b> → Português (Brasil) → escolha uma <b>voz masculina</b>. Depois volte aqui e escolha ela em “Voz do celular”.':''):(all?'⚠️ O celular tem voz, mas não em português. ':'⚠️ Nenhuma voz instalada no celular. ')+'Instale ou atualize na Play Store o app <b>“Serviços de fala do Google”</b> (Speech Services by Google) e, nas configurações dele, baixe a voz <b>Português (Brasil)</b>. Depois feche e abra o app.'})}
+function fillVoiceUI(){const vp=voiceParams();$('#voiceStyle').value=vp.st;$('#voiceCustom').classList.toggle('hidden',vp.st!=='custom');$('#voicePitch').value=lsGet(PITCHKEY,'1');$('#voiceRate').value=lsGet(RATEKEY,'1');$('#pitchVal').textContent=(+$('#voicePitch').value).toFixed(2).replace('.',',')+(+$('#voicePitch').value<.9?' (grave)':+$('#voicePitch').value>1.15?' (agudo)':'');$('#rateVal').textContent=(+$('#voiceRate').value).toFixed(2).replace('.',',')+(+$('#voiceRate').value<.95?' (devagar)':+$('#voiceRate').value>1.1?' (rápido)':'')}
+function fillVoiceList(){const sel=$('#voiceName');if(!sel)return;whenVoices(()=>{const vs=ptVoices(),cur=lsGet(VNAMEKEY,'');sel.innerHTML='<option value="">Automática</option>'+vs.map(v=>`<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)}${MALE_RE.test(v.name)?' (masculina)':''}${v.localService?'':' • precisa de internet'}</option>`).join('');sel.value=vs.some(v=>v.name===cur)?cur:''})}
+$('#greetPhrase').value=lsGet(PHRASEKEY,'');$('#greetPhrase').placeholder=DEF_PHRASE;
+$('#greetPhrase').addEventListener('input',e=>lsSet(PHRASEKEY,e.target.value));
+$('#voiceStyle').addEventListener('change',e=>{lsSet(STYLEKEY,e.target.value);if(e.target.value==='custom'&&lsGet(PITCHKEY,null)===null){lsSet(PITCHKEY,'1');lsSet(RATEKEY,'1')}fillVoiceUI();voiceInfo()});
+['#voicePitch','#voiceRate'].forEach((k,i)=>$(k).addEventListener('input',e=>{lsSet(i?RATEKEY:PITCHKEY,e.target.value);fillVoiceUI()}));
+$('#voiceName').addEventListener('change',e=>{lsSet(VNAMEKEY,e.target.value);voiceInfo()});
+fillVoiceUI();fillVoiceList();
 $('#userName').value=userName();
 $('#userName').addEventListener('input',e=>{try{localStorage.setItem(NAMEKEY,e.target.value)}catch(err){}setHello()});
 $('#greetSelect').value=greetOn()?'on':'off';
