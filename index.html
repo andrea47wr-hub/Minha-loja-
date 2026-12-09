@@ -20,6 +20,7 @@ header{background:var(--header);color:#fff;padding:calc(14px + env(safe-area-ins
 .spacer{flex:1}
 .icon-btn{background:transparent;color:#fff;width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center}
 .icon-btn:active{background:rgba(255,255,255,.15)}
+.back-btn{background:rgba(255,255,255,.18);margin-left:-4px}
 header h1{max-width:640px;margin:16px auto 0;font-size:22px;font-weight:650}
 header p{max-width:640px;margin:2px auto 0;font-size:14px;opacity:.85}
 
@@ -202,7 +203,7 @@ html.fx3d[data-theme=dark] .sc .ci,html.fx3d[data-theme=dark] .menu-item .mi{bac
 </svg>
 
 <header>
-<div class="top-row"><div class="avatar">ML</div><div class="spacer"></div><button type="button" class="icon-btn" id="eyeBtn" aria-label="Esconder valores"><svg class="ico"><use href="#i-eye"/></svg></button><button type="button" class="icon-btn" data-goto="ajuda" aria-label="Como usar"><svg class="ico"><use href="#i-help"/></svg></button><button type="button" class="icon-btn" data-goto="seguranca" aria-label="Ajustes"><svg class="ico"><use href="#i-gear"/></svg></button></div>
+<div class="top-row"><button type="button" class="icon-btn back-btn hidden" id="backBtn" aria-label="Voltar"><svg class="ico" style="width:28px;height:28px"><use href="#i-left"/></svg></button><div class="avatar" id="avatarBox">ML</div><div class="spacer"></div><button type="button" class="icon-btn" id="eyeBtn" aria-label="Esconder valores"><svg class="ico"><use href="#i-eye"/></svg></button><button type="button" class="icon-btn" data-goto="ajuda" aria-label="Como usar"><svg class="ico"><use href="#i-help"/></svg></button><button type="button" class="icon-btn" data-goto="seguranca" aria-label="Ajustes"><svg class="ico"><use href="#i-gear"/></svg></button></div>
 <h1 id="pageTitle">Olá! 👋</h1><p id="pageSub">Minha Loja • dados salvos neste celular</p>
 </header>
 <main>
@@ -268,7 +269,7 @@ html.fx3d[data-theme=dark] .sc .ci,html.fx3d[data-theme=dark] .menu-item .mi{bac
 </section>
 
 <section id="page-ficha" class="page hidden">
-<div class="card"><button class="secondary small" data-goto="clientes">← Voltar aos clientes</button><div id="fichaBody"></div></div>
+<div class="card"><div id="fichaBody"></div></div>
 </section>
 <section id="page-clientes" class="page hidden">
 <div class="card"><div class="search" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="customerSearch" type="search" placeholder="Buscar cliente por nome ou telefone…" autocomplete="off"></div><div class="muted" id="custHint" style="margin:10px 4px 0"></div><div id="customersList"></div></div>
@@ -312,7 +313,7 @@ html.fx3d[data-theme=dark] .sc .ci,html.fx3d[data-theme=dark] .menu-item .mi{bac
 <section id="page-ajuda" class="page hidden">
 <div class="card"><h2>Como usar o app</h2><p class="muted">Toque em um assunto para abrir. O app não tem senha e os dados ficam só neste celular.</p></div>
 <div class="card help"><details open><summary>Primeiros passos</summary><ol><li>Cadastre seus produtos (Produtos, na barra de baixo).</li><li>Cadastre seus clientes (Clientes).</li><li>Registre as vendas (Vendas).</li><li>Acompanhe o lucro do mês no Início.</li><li>Faça backup de vez em quando (Mais → Backup e ajustes).</li></ol></details>
-<details><summary>Navegação</summary><ul><li>A barra de baixo leva a Início, Vendas, Clientes, Produtos e Mais.</li><li>Em <b>Mais</b> ficam Despesas da loja, Pessoal, Relatórios, Backup e ajustes e Como usar.</li><li>No alto, o <b>olho</b> esconde ou mostra os valores na tela; a engrenagem abre os ajustes.</li><li>Os círculos do Início são atalhos.</li></ul></details>
+<details><summary>Navegação</summary><ul><li>A barra de baixo leva a Início, Vendas, Clientes, Produtos e Mais.</li><li>Em <b>Mais</b> ficam Despesas da loja, Pessoal, Relatórios, Backup e ajustes e Como usar.</li><li>No alto, o <b>olho</b> esconde ou mostra os valores na tela; a engrenagem abre os ajustes.</li><li>A <b>setinha ←</b> no canto de cima volta para a tela anterior. O botão voltar do celular faz o mesmo.</li><li>Os círculos do Início são atalhos.</li></ul></details>
 <details><summary>Lucro do mês</summary><ul><li>Fica no topo do Início. Use as setas ‹ › para ver outros meses.</li><li><b>Lucro do mês</b> = vendas do mês − custo dos produtos vendidos − despesas da loja (aluguel, transporte, taxas…).</li><li>Compras de mercadoria (Reposição) <b>não</b> diminuem o lucro na hora da compra: o custo de cada produto entra quando ele é vendido. Assim, comprar estoque não faz parecer que você teve prejuízo.</li><li>As vendas contam no mês em que foram feitas, mesmo que ainda não tenham sido pagas. O que já entrou de dinheiro aparece em “Recebido no mês”.</li><li><b>Lucro recebido no mês:</b> de cada pagamento que entrou no mês, conta só a parte que é lucro daquela venda, e depois desconta as despesas da loja. Inclui pagamentos de vendas de meses anteriores.</li><li><b>Total a receber:</b> tudo que os clientes ainda devem (de todas as vendas) e quanto disso é lucro.</li><li>Toque em “Ver como foi calculado” para ver as contas.</li><li><b>Caixa do mês</b> = dinheiro que entrou − compras de produtos − despesas da loja.</li></ul></details>
 <details><summary>Início (painel principal)</summary><ul><li><b>Cobranças:</b> vendas com data de cobrança chegando ou atrasadas. Dá para cobrar pelo WhatsApp ou registrar o pagamento ali.</li><li><b>Vendas com data futura:</b> aparece se alguma venda foi lançada com data depois de hoje (quase sempre erro de digitação). Toque em Corrigir data.</li><li><b>Precisa repor:</b> produtos sem estoque ou no limite de aviso, com quantidade sugerida e gasto estimado.</li><li><b>A receber:</b> total a receber e quanto cai em cada mês e dia.</li><li><b>Resumo geral:</b> soma de tudo desde o início: total vendido, custo, lucro, dinheiro parado em estoque e os produtos que mais deram lucro.</li></ul></details>
 <details><summary>Produtos</summary><ul><li>Cadastre nome, preço de venda, quanto pagou por unidade, quantidade e "Avisar quando restar até".</li><li><b>Já tenho em estoque:</b> as unidades entram no estoque e <b>não</b> viram despesa. Use para mercadoria que você já tinha.</li><li><b>Comprei agora:</b> as unidades entram no estoque e a compra (valor × quantidade) é lançada em Despesas como Reposição.</li><li>O "quanto paguei" é usado para calcular o lucro de cada venda.</li><li><b>Registrar compra:</b> quando comprar mais unidades (aumenta o estoque e lança a compra).</li><li><b>Ajustar estoque:</b> corrige a quantidade e o limite de aviso, sem lançar despesa.</li><li><b>Editar:</b> muda nome, preço de venda e quanto pagou.</li></ul></details>
