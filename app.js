@@ -538,5 +538,22 @@ const date=$('#oDate').value||today();if(date>today()){alert('A data não pode s
 const store=$('#oStore').value.trim();data.personal=data.personal||[];data.personal.push({id:uid(),description:store,store,category:$('#oCat').value,amount,date,items,fromPhoto:true});
 closeOcr();save();alert('Despesa pessoal salva'+(items.length?' com '+items.length+' produto(s)':'')+'.')});
 if('serviceWorker' in navigator && location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-load();showApp();
+/* ===== Saudação falada ao abrir ===== */
+const NAMEKEY='minhaLojaLocal_name',GREETKEY='minhaLojaLocal_greet';
+const userName=()=>{try{const v=localStorage.getItem(NAMEKEY);return v===null?'Andréa':v}catch(e){return 'Andréa'}};
+const greetOn=()=>{try{return localStorage.getItem(GREETKEY)!=='off'}catch(e){return true}};
+function greetText(){const n=userName().trim();return 'Oi'+(n?', '+n:'')+'! Vamos trabalhar!'}
+function setHello(){const n=userName().trim();TITLES.inicio=['Oi'+(n?', '+n:'')+'! 👋','Vamos trabalhar? 💜'];if(page==='inicio'){$('#pageTitle').textContent=TITLES.inicio[0];$('#pageSub').textContent=TITLES.inicio[1]}}
+function ptVoice(){const vs=('speechSynthesis' in window)?speechSynthesis.getVoices():[];return vs.find(v=>/pt[-_]BR/i.test(v.lang)&&/female|mulher|feminin|luciana|francisca|google/i.test(v.name))||vs.find(v=>/pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null}
+function speak(t){if(!('speechSynthesis' in window))return null;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';const v=ptVoice();if(v)u.voice=v;u.rate=1;u.pitch=1.1;u.volume=1;speechSynthesis.speak(u);return u}catch(e){return null}}
+function whenVoices(fn){if(!('speechSynthesis' in window))return;if(speechSynthesis.getVoices().length)return fn();let ok=false;const go=()=>{if(!ok){ok=true;fn()}};speechSynthesis.addEventListener('voiceschanged',go,{once:true});setTimeout(go,700)}
+function greet(){if(!greetOn()||!('speechSynthesis' in window))return;whenVoices(()=>{let started=false;const u=speak(greetText());if(!u)return;u.onstart=()=>{started=true};
+setTimeout(()=>{if(started||speechSynthesis.speaking)return;speechSynthesis.cancel();const once=()=>{document.removeEventListener('pointerdown',once,true);speak(greetText())};document.addEventListener('pointerdown',once,true)},1500)})}
+$('#userName').value=userName();
+$('#userName').addEventListener('input',e=>{try{localStorage.setItem(NAMEKEY,e.target.value)}catch(err){}setHello()});
+$('#greetSelect').value=greetOn()?'on':'off';
+$('#greetSelect').addEventListener('change',e=>{try{localStorage.setItem(GREETKEY,e.target.value)}catch(err){}});
+$('#greetTest').addEventListener('click',()=>{if(!('speechSynthesis' in window)){alert('Este celular não tem voz disponível para o app.');return}whenVoices(()=>speak(greetText()))});
+setHello();
+load();showApp();greet();
 })();
