@@ -544,16 +544,25 @@ const userName=()=>{try{const v=localStorage.getItem(NAMEKEY);return v===null?'A
 const greetOn=()=>{try{return localStorage.getItem(GREETKEY)!=='off'}catch(e){return true}};
 function greetText(){const n=userName().trim();return 'Oi'+(n?', '+n:'')+'! Vamos trabalhar!'}
 function setHello(){const n=userName().trim();TITLES.inicio=['Oi'+(n?', '+n:'')+'! 👋','Vamos trabalhar? 💜'];if(page==='inicio'){$('#pageTitle').textContent=TITLES.inicio[0];$('#pageSub').textContent=TITLES.inicio[1]}}
-function ptVoice(){const vs=('speechSynthesis' in window)?speechSynthesis.getVoices():[];return vs.find(v=>/pt[-_]BR/i.test(v.lang)&&/female|mulher|feminin|luciana|francisca|google/i.test(v.name))||vs.find(v=>/pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null}
-function speak(t){if(!('speechSynthesis' in window))return null;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';const v=ptVoice();if(v)u.voice=v;u.rate=1;u.pitch=1.1;u.volume=1;speechSynthesis.speak(u);return u}catch(e){return null}}
-function whenVoices(fn){if(!('speechSynthesis' in window))return;if(speechSynthesis.getVoices().length)return fn();let ok=false;const go=()=>{if(!ok){ok=true;fn()}};speechSynthesis.addEventListener('voiceschanged',go,{once:true});setTimeout(go,700)}
-function greet(){if(!greetOn()||!('speechSynthesis' in window))return;whenVoices(()=>{let started=false;const u=speak(greetText());if(!u)return;u.onstart=()=>{started=true};
-setTimeout(()=>{if(started||speechSynthesis.speaking)return;speechSynthesis.cancel();const once=()=>{document.removeEventListener('pointerdown',once,true);speak(greetText())};document.addEventListener('pointerdown',once,true)},1500)})}
+const HAS_TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+function ptVoices(){return HAS_TTS?speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)):[]}
+function ptVoice(){const vs=ptVoices(),br=vs.filter(v=>/pt[-_]BR/i.test(v.lang));return br.find(v=>v.localService)||br[0]||vs.find(v=>v.localService)||vs[0]||null}
+function speak(t,cb){if(!HAS_TTS){cb&&cb('sem-voz');return null}try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.resume();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';const v=ptVoice();if(v){try{u.voice=v;u.lang=v.lang}catch(e){}}u.rate=1;u.pitch=1.1;u.volume=1;
+let st=false;u.onstart=()=>{st=true;cb&&cb('ok')};u.onerror=e=>{if(!st)cb&&cb(e.error||'erro')};setTimeout(()=>{if(!st)cb&&cb('nao-comecou')},2500);speechSynthesis.speak(u);return u}catch(e){cb&&cb('erro');return null}}
+function whenVoices(fn){if(!HAS_TTS)return fn();if(speechSynthesis.getVoices().length)return fn();let ok=false;const go=()=>{if(!ok){ok=true;fn()}};try{speechSynthesis.addEventListener('voiceschanged',go,{once:true})}catch(e){}setTimeout(go,1200)}
+let greeted=false;
+function greet(){if(!greetOn()||!HAS_TTS)return;greeted=false;
+const onTap=()=>{if(greeted)return;cleanup();speak(greetText(),r=>{if(r==='ok')greeted=true})};
+const cleanup=()=>{['click','touchend','keydown'].forEach(ev=>document.removeEventListener(ev,onTap,true))};
+['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,onTap,true));
+whenVoices(()=>speak(greetText(),r=>{if(r==='ok'){greeted=true;cleanup()}}))}
+function voiceInfo(){const el=$('#greetInfo');if(!el)return;if(!HAS_TTS){el.innerHTML='⚠️ Este navegador não tem a função de voz. Abra o app pelo <b>Chrome</b>.';return}
+whenVoices(()=>{const v=ptVoice(),n=ptVoices().length,all=speechSynthesis.getVoices().length;el.innerHTML=v?'✅ Voz em português encontrada: <b>'+escapeHtml(v.name)+'</b>'+(n>1?' (+'+(n-1)+')':''):(all?'⚠️ O celular tem voz, mas não em português. ':'⚠️ Nenhuma voz instalada no celular. ')+'Instale ou atualize na Play Store o app <b>“Serviços de fala do Google”</b> (Speech Services by Google) e, nas configurações dele, baixe a voz <b>Português (Brasil)</b>. Depois feche e abra o app.'})}
 $('#userName').value=userName();
 $('#userName').addEventListener('input',e=>{try{localStorage.setItem(NAMEKEY,e.target.value)}catch(err){}setHello()});
 $('#greetSelect').value=greetOn()?'on':'off';
 $('#greetSelect').addEventListener('change',e=>{try{localStorage.setItem(GREETKEY,e.target.value)}catch(err){}});
-$('#greetTest').addEventListener('click',()=>{if(!('speechSynthesis' in window)){alert('Este celular não tem voz disponível para o app.');return}whenVoices(()=>speak(greetText()))});
-setHello();
+$('#greetTest').addEventListener('click',()=>{const st=$('#greetStatus');st.textContent='Tentando falar…';speak(greetText(),r=>{st.textContent=r==='ok'?'🔊 Falando! Se não ouviu, aumente o volume de mídia (aperte o botão de volume com o app aberto).':r==='sem-voz'?'⚠️ Este navegador não tem a função de voz.':r==='not-allowed'?'⚠️ O celular bloqueou o som. Toque de novo em Ouvir agora.':'⚠️ O celular não conseguiu falar ('+r+'). Veja o aviso acima sobre a voz em português.';voiceInfo()})});
+setHello();voiceInfo();
 load();showApp();greet();
 })();
