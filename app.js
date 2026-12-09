@@ -324,13 +324,16 @@ else if(kind==='danger')tone(240,.15,'sawtooth',.035,0,110);
 else if(kind==='warn'){tone(300,.1,'square',.025);tone(240,.14,'square',.025,.11)}
 else if(kind==='ok'){tone(660,.09,'sine',.06);tone(990,.16,'sine',.06,.09)}
 }catch(e){}}
-function fillSndUI(){$('#soundStyle').value=sndStyle();$('#soundVol').value=sndVol();$('#soundVolVal').textContent=Math.round(sndVol()*100)+'%'}
+const VIBKEY='minhaLojaLocal_vib',VIBM={fraco:.5,medio:1,forte:2};const vibLvl=()=>sGet(VIBKEY,'medio');
+function vib(kind){const m=VIBM[vibLvl()];if(!m||!navigator.vibrate)return;const b=Math.round(28*m);try{navigator.vibrate(kind==='danger'?[b*2,50,b*3]:kind==='warn'?[b,60,b]:kind==='ok'?[b,40,b*2]:kind==='nav'?Math.round(b*1.3):b)}catch(e){}}
+function fillSndUI(){$('#vibSelect').value=vibLvl();$('#soundStyle').value=sndStyle();$('#soundVol').value=sndVol();$('#soundVolVal').textContent=Math.round(sndVol()*100)+'%'}
 $('#soundStyle').addEventListener('change',e=>{sSet(SNDSTY,e.target.value);fillSndUI();playSound('tick')});
 $('#soundVol').addEventListener('input',e=>{sSet(SNDVOL,e.target.value);fillSndUI()});$('#soundVol').addEventListener('change',()=>playSound('tick'));
 $('#soundTest').addEventListener('click',()=>setTimeout(()=>playSound('danger'),120));
 fillSndUI();
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){if(b.disabled)return;playSound(b.closest('#nav')?'nav':b.classList.contains('danger')?'danger':b.classList.contains('secondary')?'sec':'tick');return}if(e.target.closest('.link,[data-ficha]'))playSound('sec')},true);
-const _alert=window.alert.bind(window);window.alert=m=>{playSound(/salv|lançad|restaurad|ativad|funcionando|registrad/i.test(String(m))?'ok':'warn');_alert(m)};
+$('#vibSelect').addEventListener('change',e=>{sSet(VIBKEY,e.target.value);vib('ok');if(!navigator.vibrate)alert('Este celular ou navegador não permite vibrar pelo app (o iPhone não permite).')});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){if(b.disabled)return;const k=b.closest('#nav')?'nav':b.classList.contains('danger')?'danger':b.classList.contains('secondary')?'sec':'tick';playSound(k);vib(k);return}if(e.target.closest('.link,[data-ficha],[data-open-prod]')){playSound('sec');vib('sec')}},true);
+const _alert=window.alert.bind(window);window.alert=m=>{const k=/salv|lançad|restaurad|ativad|funcionando|registrad|pronto|achei/i.test(String(m))?'ok':'warn';playSound(k);vib(k);_alert(m)};
 
 const normQ=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
 /* ===== Pagamento por cliente (abate o saldo devedor) ===== */
