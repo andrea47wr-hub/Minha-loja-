@@ -3,7 +3,25 @@ MINHA LOJA — COMO USAR O APP
 
 O Minha Loja controla clientes, produtos, vendas, cobranças e despesas da sua loja, e também as suas despesas pessoais (separadas). Tudo fica salvo no seu celular. O app não tem senha: ele abre direto.
 
-Os botões de navegação ficam no alto da tela: Início, Clientes, Produtos, Vendas, Despesas, Pessoal, Relatórios e Backup e ajustes. Deslize para o lado para ver todos.
+A barra de navegação fica embaixo da tela: Início, Vendas, Clientes, Produtos e Mais. Em "Mais" ficam Despesas da loja, Pessoal, Relatórios, Backup e ajustes e Como usar. No alto, o olho esconde/mostra os valores.
+
+NOVIDADES (versão 10)
+---------------------
+- Visual novo, roxo e simples, com barra de navegação embaixo e atalhos em círculos no Início.
+- LUCRO DO MÊS no topo do Início, com setas para ver outros meses:
+  Lucro do mês = vendas do mês − custo dos produtos vendidos − despesas da loja (aluguel, transporte, taxas...).
+  Compras de mercadoria (Reposição) não diminuem o lucro: o custo de cada produto conta quando ele é vendido.
+- Ao cadastrar um produto, escolha "Já tenho em estoque" (NÃO vira despesa) ou "Comprei agora" (lança a compra em Despesas).
+  Se um produto que você já tinha virou despesa antes, exclua a despesa "Compra: ..." em Despesas. O estoque não muda.
+- "Recebido no mês" agora conta todo dinheiro que entrou no mês, inclusive pagamentos de vendas de meses anteriores.
+- Novo quadro "Caixa do mês" e relatório com lucro e caixa.
+- Produtos agora têm o botão "Editar" (nome, preço e quanto pagou).
+- O app avisa se você cadastrar um produto com nome repetido.
+- PESSOAL: botão "Tirar foto" / "Escolher da galeria" lê a nota fiscal (loja, data, total e produtos). Você confere e salva.
+  A leitura é feita no próprio celular (a foto não é enviada nem guardada). Na primeira vez precisa de internet para baixar o leitor (pasta ocr/).
+- PESSOAL: novo Resumo com o setor e o lugar onde você mais gasta e os produtos que mais comprou no período.
+- IMPORTANTE ao publicar: envie também a pasta "ocr" com os arquivos dela.
+(Algumas partes abaixo descrevem a versão anterior; a aba "Como usar" dentro do app está atualizada.)
 
 
 1) INSTALAR NO CELULAR
