@@ -301,13 +301,13 @@ const SNDVOL='minhaLojaLocal_soundVol',SNDSTY='minhaLojaLocal_soundStyle';
 const sndVol=()=>{const v=+sGet(SNDVOL,'1');return Number.isFinite(v)?Math.min(1,Math.max(0,v)):1},sndStyle=()=>sGet(SNDSTY,'raio');
 let sndMaster=null,sndPost=null,noiseBuf=null;
 function sndCtx(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();
-if(!sndMaster){const c=audioCtx.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=4;c.ratio.value=12;c.attack.value=.001;c.release.value=.1;sndMaster=audioCtx.createGain();sndMaster.gain.value=1.6;sndPost=audioCtx.createGain();sndMaster.connect(c);c.connect(sndPost);sndPost.connect(audioCtx.destination)}
-sndPost.gain.value=sndVol()*1.25;return audioCtx}
+if(!sndMaster){const c=audioCtx.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=4;c.ratio.value=12;c.attack.value=.001;c.release.value=.1;sndMaster=audioCtx.createGain();sndMaster.gain.value=3.2;sndPost=audioCtx.createGain();sndMaster.connect(c);c.connect(sndPost);sndPost.connect(audioCtx.destination)}
+sndPost.gain.value=sndVol()*1.12;return audioCtx}
 function tone(freq,dur,type,vol,when,slide){const ac=sndCtx();if(!ac)return;const t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.min(.9,(vol||.05)*10),t+.006);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(sndMaster);o.start(t);o.stop(t+dur+.03)}
 function noise(dur,vol,when,type,f1,f2){const ac=sndCtx();if(!ac)return;if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*1.5,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
 const t=ac.currentTime+(when||0),src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuf;f.type=type||'highpass';f.frequency.setValueAtTime(f1||2000,t);if(f2)f.frequency.exponentialRampToValueAtTime(f2,t+dur);
 g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);src.connect(f);f.connect(g);g.connect(sndMaster);src.start(t,Math.random()*.8);src.stop(t+dur+.03)}
-function zap(big){noise(big?.16:.09,.9,0,'highpass',4500,1200);tone(2600,big?.16:.1,'sawtooth',.05,0,70);noise(.05,.7,.025,'bandpass',3000);if(big){noise(.5,.8,.05,'lowpass',900,60);tone(90,.45,'triangle',.08,.05,38)}}
+function zap(big){noise(big?.2:.14,.95,0,'highpass',4000,900);noise(big?.25:.18,.9,0,'bandpass',1400,500);tone(2600,big?.18:.14,'sawtooth',.08,0,60);tone(1800,.1,'square',.05,.01,200);noise(.07,.9,.03,'bandpass',2600);if(big){noise(.5,.8,.05,'lowpass',900,60);tone(90,.45,'triangle',.08,.05,38)}}
 function playSound(kind){if(!soundOn()||sndVol()<=0)return;try{
 if(sndStyle()==='raio'){
 if(kind==='tick')zap();
